@@ -57,8 +57,6 @@ namespace _Project.Scripts.Gameplay.Animal
         
         private void OnOtherAnimalCollision(AnimalController otherAnimal)
         {
-            Debug.Log($"{name} collided with {otherAnimal.name}");
-            
             OtherAnimalCollision?.Invoke(otherAnimal);
         }
     }

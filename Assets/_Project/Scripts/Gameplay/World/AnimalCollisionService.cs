@@ -1,10 +1,36 @@
+using System;
 using _Project.Scripts.Gameplay.Animal;
-using UnityEngine;
 
 namespace _Project.Scripts.Gameplay.World
 {
+    public enum CollisionOutcomeType
+    {
+        None = 0,
+        PredatorAtePrey = 1,
+        PredatorAtePredator = 2
+    }
+
+    public readonly struct CollisionResolutionResult
+    {
+        public AnimalController Winner { get; }
+        public AnimalController Loser { get; }
+        public CollisionOutcomeType OutcomeType { get; }
+
+        public CollisionResolutionResult(
+            AnimalController winner,
+            AnimalController loser,
+            CollisionOutcomeType outcomeType)
+        {
+            Winner = winner;
+            Loser = loser;
+            OutcomeType = outcomeType;
+        }
+    }
+    
     public class AnimalCollisionService
     {
+        public event Action<CollisionResolutionResult> CollisionResolved;
+        
         public void Register(AnimalController animal)
         {
             animal.OtherAnimalCollision += other => HandleCollision(animal, other);
@@ -52,16 +78,18 @@ namespace _Project.Scripts.Gameplay.World
         
         private void KillPrey(AnimalController predator, AnimalController prey)
         {
-            Debug.Log($"{predator.name} ate {prey.name}");
+            CollisionResolved?.Invoke(
+                new CollisionResolutionResult(predator, prey, CollisionOutcomeType.PredatorAtePrey));
             prey.Die();
         }
         
         private void ResolvePredatorVsPredator(AnimalController a, AnimalController b)
         {
-            AnimalController loser = UnityEngine.Random.value < 0.5f ? a : b;
-            AnimalController winner = loser == a ? b : a;
-
-            Debug.Log($"{winner.name} defeated {loser.name}");
+            var loser = UnityEngine.Random.value < 0.5f ? a : b;
+            var winner = loser == a ? b : a;
+            
+            CollisionResolved?.Invoke(
+                new CollisionResolutionResult(winner, loser, CollisionOutcomeType.PredatorAtePredator));
             loser.Die();
         }
         
