@@ -57,3 +57,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98f16e28d3c93d148945d72c1196e999, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.RootScope
+  animalsRegistry: {fileID: 11400000, guid: 72a2ee0657c6a824c837576ce21d7e6b, type: 2}

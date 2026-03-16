@@ -2,6 +2,6 @@ namespace _Project.Scripts.Gameplay.Animal.Movement
 {
     public interface IMovementBehavior
     {
-        public void Tick(AnimalController animalController, float fixedDeltaTime);
+        public IRuntimeMovementBehavior GetRuntime(AnimalController animalController);
     }
 }

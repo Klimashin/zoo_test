@@ -10,9 +10,79 @@ namespace _Project.Scripts.Gameplay.Animal.Movement
         [SerializeField] public float JumpCooldown = 1f;
         [SerializeField] public float JumpDuration = 0.2f;
 
-        public void Tick(AnimalController animalController, float fixedDeltaTime)
+        public IRuntimeMovementBehavior GetRuntime(AnimalController animalController)
         {
-            throw new System.NotImplementedException();
+            return new JumpMovementRuntime(animalController, this);
+        }
+    }
+
+    public class JumpMovementRuntime : IRuntimeMovementBehavior
+    {
+        private readonly AnimalController _animalController;
+        private readonly JumpMovement _config;
+        
+        private float _cooldownTimer;
+        private bool _isJumping;
+        private float _jumpTimer;
+        private Vector3 _jumpStart;
+        private Vector3 _jumpTarget;
+        
+        public JumpMovementRuntime(AnimalController animalController, JumpMovement config)
+        {
+            _animalController = animalController;
+            _config = config;
+            
+            _cooldownTimer = _config.JumpCooldown;
+        }
+        
+        public Vector3 GetNextPosition(float fixedDeltaTime)
+        {
+            if (_isJumping)
+            {
+                _jumpTimer += fixedDeltaTime;
+
+                float t = Mathf.Clamp01(_jumpTimer / _config.JumpDuration);
+                var nextPosition = Vector3.Lerp(_jumpStart, _jumpTarget, t);
+
+                if (t >= 1f)
+                {
+                    _isJumping = false;
+                    _cooldownTimer = _config.JumpCooldown;
+                    return _jumpTarget;
+                }
+
+                return nextPosition;
+            }
+
+            _cooldownTimer -= fixedDeltaTime;
+
+            if (_cooldownTimer <= 0f)
+            {
+                StartJump();
+            }
+
+            return _animalController.Position;
+        }
+
+        private void StartJump()
+        {
+            var dir2D = UnityEngine.Random.insideUnitCircle;
+            if (dir2D.sqrMagnitude < 0.0001f)
+            {
+                dir2D = Vector2.right;
+            }
+            else
+            {
+                dir2D.Normalize();
+            }
+
+            var direction = new Vector3(dir2D.x, 0f, dir2D.y);
+
+            _jumpStart = _animalController.Position;
+            _jumpTarget = _jumpStart + direction * _config.JumpDistance;
+
+            _jumpTimer = 0f;
+            _isJumping = true;
         }
     }
 }

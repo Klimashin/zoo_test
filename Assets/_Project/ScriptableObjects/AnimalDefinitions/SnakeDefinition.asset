@@ -10,20 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 39a4ac71eeef8134f88cb2597db35657, type: 3}
-  m_Name: FrogDefinition
+  m_Name: SnakeDefinition
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.Gameplay.Animal.AnimalDefinition
-  Id: frog
-  DisplayName: Frog
+  Id: snake
+  DisplayName: Snake
   Role: 0
-  Prefab: {fileID: 0}
+  Prefab: {fileID: 8081389705981384684, guid: ff31e5f2b8390e34f8fa739a844d3849, type: 3}
   MovementBehavior:
-    rid: 6783823277034831936
+    rid: 6783823277034831935
   references:
     version: 2
     RefIds:
-    - rid: 6783823277034831936
-      type: {class: JumpMovement, ns: _Project.Scripts.Gameplay.Animal.Movement, asm: Assembly-CSharp}
+    - rid: 6783823277034831935
+      type: {class: LinearMovement, ns: _Project.Scripts.Gameplay.Animal.Movement, asm: Assembly-CSharp}
       data:
-        JumpDistance: 1.5
-        JumpCooldown: 1
-        JumpDuration: 0.2
+        MoveSpeed: 2
+        DirectionChangeInterval: 1.5
