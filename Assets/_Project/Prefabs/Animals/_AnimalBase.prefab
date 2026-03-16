@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 376708492292439892}
   - component: {fileID: 6844432113260330363}
+  - component: {fileID: 3553556613474524403}
   - component: {fileID: 4032602141573364733}
   - component: {fileID: 306398582399888821}
   m_Layer: 0
@@ -48,6 +49,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.Gameplay.Animal.AnimalController
   rb: {fileID: 4032602141573364733}
+  collisionReporter: {fileID: 3553556613474524403}
+--- !u!114 &3553556613474524403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2247129348043211352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2ff54a74efc1e4383b467bdb3fadcc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.Gameplay.Animal.AnimalCollisionReporter
+  animalController: {fileID: 6844432113260330363}
 --- !u!54 &4032602141573364733
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -90,7 +105,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2

@@ -15,6 +15,8 @@ namespace _Project.Scripts.Gameplay
             var cameraBoundsService = new CameraBoundsService(gameplayCamera);
             cameraBoundsService.Recalculate();
             containerBuilder.RegisterValue(cameraBoundsService);
+            containerBuilder.RegisterValue(new AnimalCollisionService());
+            containerBuilder.RegisterValue(new ZooStatsService());
         }
     }
 }

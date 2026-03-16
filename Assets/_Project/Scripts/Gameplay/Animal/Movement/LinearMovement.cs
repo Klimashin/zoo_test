@@ -1,4 +1,5 @@
 using System;
+using _Project.Scripts.Gameplay.World;
 using UnityEngine;
 
 namespace _Project.Scripts.Gameplay.Animal.Movement
@@ -9,9 +10,9 @@ namespace _Project.Scripts.Gameplay.Animal.Movement
         [SerializeField] public float MoveSpeed = 2f;
         [SerializeField] public float DirectionChangeInterval = 1.5f;
 
-        public IRuntimeMovementBehavior GetRuntime(AnimalController animalController)
+        public IRuntimeMovementBehavior GetRuntime(AnimalController animalController, CameraBoundsService cameraBoundsService)
         {
-            return new LinearMovementRuntime(animalController, this);
+            return new LinearMovementRuntime(animalController, this, cameraBoundsService);
         }
     }
 
@@ -19,13 +20,15 @@ namespace _Project.Scripts.Gameplay.Animal.Movement
     {
         private readonly AnimalController _animalController;
         private readonly LinearMovement _config;
+        private readonly CameraBoundsService _cameraBoundService;
         
         private Vector3 _currentDirection;
         private float _directionChangeTimer;
         
-        public LinearMovementRuntime(AnimalController animalController, LinearMovement config)
+        public LinearMovementRuntime(AnimalController animalController, LinearMovement config, CameraBoundsService cameraBoundsService)
         {
             _animalController = animalController;
+            _cameraBoundService = cameraBoundsService;
             _config = config;
             
             _currentDirection = GetRandomDirection();
@@ -42,7 +45,15 @@ namespace _Project.Scripts.Gameplay.Animal.Movement
                 _directionChangeTimer = _config.DirectionChangeInterval;
             }
 
-            return _animalController.Position + _currentDirection * (_config.MoveSpeed * fixedDeltaTime);
+            var nextPosition = _animalController.Position + _currentDirection * (_config.MoveSpeed * fixedDeltaTime);
+
+            if (!_cameraBoundService.Contains(nextPosition))
+            {
+                RedirectTowardsCenter();
+                nextPosition = _animalController.Position + _currentDirection * (_config.MoveSpeed * fixedDeltaTime);
+            }
+
+            return nextPosition;
         }
 
         private static Vector3 GetRandomDirection()
@@ -58,6 +69,20 @@ namespace _Project.Scripts.Gameplay.Animal.Movement
             }
 
             return new Vector3(dir2D.x, 0f, dir2D.y);
+        }
+        
+        private void RedirectTowardsCenter()
+        {
+            var bounds = _cameraBoundService.CurrentBounds;
+            var center = bounds.center;
+
+            var dir = (center - _animalController.Position);
+            dir.y = 0f;
+
+            if (dir.sqrMagnitude > 0.0001f)
+            {
+                _currentDirection = dir.normalized;
+            }
         }
     }
 }

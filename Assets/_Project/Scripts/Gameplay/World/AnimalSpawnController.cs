@@ -12,14 +12,22 @@ namespace _Project.Scripts.Gameplay.World
         
         private AnimalsRegistry _animalsRegistry;
         private CameraBoundsService _cameraBoundsService;
+        private AnimalCollisionService _animalCollisionService;
+        private ZooStatsService _zooStatsService;
 
         private float _currentSpawnCooldown;
         
         [Inject]
-        private void Inject(AnimalsRegistry animalsRegistry, CameraBoundsService cameraBoundsService)
-        {
+        private void Inject(
+            AnimalsRegistry animalsRegistry,
+            CameraBoundsService cameraBoundsService,
+            AnimalCollisionService animalCollisionService,
+            ZooStatsService zooStatsService
+        ) {
             _animalsRegistry = animalsRegistry;
             _cameraBoundsService = cameraBoundsService;
+            _animalCollisionService = animalCollisionService;
+            _zooStatsService = zooStatsService;
         }
 
         private void Update()
@@ -41,7 +49,9 @@ namespace _Project.Scripts.Gameplay.World
 
             if (newAnimal.TryGetComponent<AnimalController>(out var animalController))
             {
-                animalController.Initialize(animalDefinition);
+                animalController.Initialize(animalDefinition, _cameraBoundsService);
+                _animalCollisionService.Register(animalController);
+                _zooStatsService.Register(animalController);
             }
         }
 
